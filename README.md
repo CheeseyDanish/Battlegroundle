@@ -2,6 +2,8 @@
 
 Five daily Hearthstone Battlegrounds games. New puzzles arrive at midnight, your time.
 
+**Play it: https://cheeseydanish.github.io/Battlegroundle/**
+
 | Game | What you do |
 |---|---|
 | **Minion** | Guess the minion. Each guess shows how its tribe, tier, stats and keywords compare. |
@@ -26,7 +28,7 @@ Scripts load in this order, and each uses the ones before it: `data.js` (cards a
 
 ## Card updates
 
-`.github/workflows/site.yml` refreshes the cards every day and publishes the site. To do it by hand:
+`.github/workflows/site.yml` refreshes the cards every day and publishes the site to the `gh-pages` branch, which GitHub Pages serves. It also publishes on every push to `main`. To do it by hand:
 
 ```bash
 node tools/update-data.js
