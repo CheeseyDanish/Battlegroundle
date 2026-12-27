@@ -1,0 +1,62 @@
+# Publishes the game to GitHub Pages, and refreshes its card data every day first.
+# Runs on every push to main, daily, and by hand from the repo's Actions tab ("Run workflow").
+# Needs Settings > Pages > Source set to "GitHub Actions".
+name: Update and publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 10 * * *'   # 10:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Only keep new card data if the game's own checks pass with it.
+      - name: Refresh data.js
+        id: data
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: |
+          if ! { node tools/update-data.js && node tools/test.js; }; then
+            git checkout -- data.js
+            exit 1
+          fi
+          if git diff --quiet -- data.js; then echo "No changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update card data ($(date -u +%Y-%m-%d))" -- data.js
+          git push
+
+      - name: Check the game
+        run: node tools/test.js
+
+      - name: Collect the files the page uses
+        run: mkdir _site && cp -r index.html style.css data.js game.js delve.js app.js img _site/
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+      # The site is still published with the old cards, but the run shows as failed.
+      - name: Report a failed refresh
+        if: steps.data.outcome == 'failure'
+        run: echo "::error::The card data could not be refreshed." && exit 1
