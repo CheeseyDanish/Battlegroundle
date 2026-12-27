@@ -1,0 +1,303 @@
+/* Battlegroundle. One look in light and dark, built from Hearthstone's own art in img/.
+   Frames, buttons and tiles are 9-slice pictures (border-image), so they fit any size.
+   Text colours meet 7:1 against the pictures behind them. */
+@property --at { syntax: "<number>"; inherits: true; initial-value: 0; }
+:root {
+  color-scheme: dark;
+  --night: #160a24; --cream: #fff8e4; --soft: #e6d9f2; --ink: #22100a; --gold: #ffd25e; --edge: #10051a;
+  --head: clamp(150px, 21vw, 322px); --trim: clamp(18px, 2vw, 28px);
+  --serif: Coustard, Rockwell, Georgia, serif; --sans: "Libre Franklin", "Franklin Gothic Medium", "Segoe UI", sans-serif;
+  --card: "Archivo Narrow", "Franklin Gothic Medium Cond", "Arial Narrow", sans-serif;
+  --lift: drop-shadow(0 3px 4px #0009);
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { position: relative; margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--cream); font: 16px/1.45 var(--sans); overflow-x: clip; background: #180c12; }
+/* The Hearthstone table stays put while the page scrolls over it */
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: radial-gradient(90% 80% at 50% 45%, #0000, #0a0412c7), url(img/table.webp) 50% 30% / cover; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; border-radius: 9px; min-height: 44px; padding: 0 18px; background: none; font-weight: 600; }
+button:hover:not(:disabled) { filter: brightness(1.12); }
+:focus-visible { outline: 3px solid #8fe3ff; outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.1; margin: 0; font-weight: 900; }
+p { margin: 0; }
+a { color: var(--gold); }
+.defs { position: absolute; width: 0; height: 0; }
+.i { width: 1em; height: 1em; fill: currentColor; flex: none; }
+
+/* Buttons: gold for the main action, purple stone for the rest, the End Turn button to guess */
+button.clue, .actions .main, dialog form button { border: 1px solid #0000; border-image: url(img/gold.webp) 36 fill / 17px / 2px; color: var(--ink); }
+.actions button:not(.main), .switch [aria-pressed=true] { border: 1px solid #0000; border-image: url(img/stone.webp) 62 72 fill / 18px 21px / 2px; }
+#form > button { min-width: 132px; min-height: 66px; padding: 0 26px; border: 0 solid #0000; border-image: url(img/turn.webp) 0 86 fill / 0 42px; font: 900 21px/1 var(--serif); color: #241500; filter: var(--lift); }
+.combo:has([aria-expanded=true]) + button { border-image-source: url(img/turn-go.webp); color: #052000; }
+#form > button:active, .actions button:active, button.clue:active { translate: 0 2px; }
+
+/* Battlegrounds key art with the title sign in front */
+header { position: relative; z-index: 1; height: var(--head); filter: drop-shadow(0 8px 12px #000b); }
+.art { position: absolute; inset: 0; overflow: hidden; }
+.art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.art::after { content: ""; position: absolute; inset: 0; background: radial-gradient(46% 90% at 50% 60%, #0c0318b8, #0000), linear-gradient(#0c031899, #0000 34%, #0000 60%, #0c0318b8); }
+header::after { content: ""; position: absolute; inset: auto 0 0; height: var(--trim); background: url(img/trim.webp) 50% 0 / auto 100% repeat-x; }
+h1 { position: absolute; z-index: 1; left: 50%; top: 2%; height: 108%; translate: -50% 0; line-height: 0; }
+h1 img { height: 100%; width: auto; max-width: none; filter: drop-shadow(0 8px 10px #000c); }
+
+main { position: relative; flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 38px 16px 64px; }
+/* Left lying on the table, where there is room beside the game */
+@media (min-width: 1440px) {
+  main::before, main::after { content: ""; position: absolute; z-index: -1; top: 90px; width: 250px; aspect-ratio: 459 / 751; background: url(img/clutter-l.webp) 0 0 / contain no-repeat; pointer-events: none; }
+  main::before { right: calc(100% + 2px); } main::after { left: calc(100% + 6px); aspect-ratio: 420 / 650; background-image: url(img/clutter-r.webp); }
+}
+
+/* The five games: the gold tabs from the Battlegrounds collection */
+.modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.modes button { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0; font: 900 19px/1.1 var(--serif); }
+.medal { position: relative; width: 108px; aspect-ratio: 250 / 216; margin-bottom: -7px; background: url(img/tabs.webp) calc(var(--m) * 25%) 0 / 500% 100%; filter: brightness(.74) saturate(.85) var(--lift); transition: translate .15s; }
+.modes button > span:last-child { position: relative; width: 100%; padding: 12px 6px 13px; border: 1px solid #0000; border-image: url(img/plaque.webp) 48 fill / 20px / 2px; filter: var(--lift); color: #fff; text-shadow: 0 2px 2px var(--edge); }
+.modes small { display: block; margin-top: 2px; font: 600 14px/1.2 var(--sans); }
+.modes [aria-pressed=true] .medal { translate: 0 -3px; filter: drop-shadow(0 0 9px #ffcf5e) var(--lift); }
+.modes [aria-pressed=true] > span:last-child { border-image-source: url(img/golden.webp); color: var(--ink); text-shadow: none; }
+.badge { position: absolute; right: -4px; top: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 17px; color: #fff; background: #17663a; box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--edge); }
+.badge.lost { background: #8a2230; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 16px 0 14px; padding: 8px 20px; border: 1px solid #0000; border-image: url(img/field.webp) 38 50 fill / 22px 28px / 2px; filter: var(--lift); }
+.bar p { flex: 1; color: var(--soft); text-wrap: balance; }
+.switch { display: flex; gap: 4px; }
+.switch button { color: var(--soft); }
+.switch button[aria-pressed=true] { color: #fff; }
+.tools button { padding: 0 8px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* The board: a page of the Battlegrounds journal, the card on the left and the question on the right */
+.stage, #guesses:not(:empty) { border: 34px solid #0000; border-image: url(img/board.webp) 98 / 54px / 8px; background: radial-gradient(60% 80% at 24% 46%, #a14be03d, #0000), url(img/panel.webp) 50% / 100% 100% #26112f; background-clip: padding-box; box-shadow: 0 16px 30px #000b; }
+.stage { position: relative; display: flex; align-items: center; gap: 28px; padding: 12px 18px 14px; scroll-margin: 16px; }
+#piece { flex: none; width: 330px; display: grid; place-items: center; }
+.ask { flex: 1; text-align: center; }
+#puzzle h2 { font-size: clamp(26px, 3.8vw, 38px); text-wrap: balance; color: #fff; -webkit-text-stroke: 7px var(--edge); paint-order: stroke; }
+.count { color: var(--soft); margin-bottom: 4px; font-size: 17px; }
+.clues { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 16px 0 20px; }
+.clue { padding: 9px 15px; min-height: 44px; border-radius: 9px; background: #12071dd9; color: var(--soft); font-weight: 500; max-width: 100%; box-shadow: inset 0 1px 4px #000, 0 0 0 1px #a569c480; }
+button.clue { background: none; box-shadow: none; font-weight: 700; min-height: 50px; padding: 9px 22px; border-image-width: 13px; }
+.clue.open { background: linear-gradient(#f3e2bb, #e0c690); color: var(--ink); box-shadow: inset 0 0 0 2px #8f4f86, 0 0 0 2px var(--edge), 0 3px 6px #0008; }
+
+/* A blank Battlegrounds card. Everything on it is placed in % of the card, and type scales with --w. */
+.mcard { --w: 324px; position: relative; width: var(--w); aspect-ratio: 458 / 644; filter: drop-shadow(0 10px 10px #000a); }
+.mcard .base { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mcard .q { position: absolute; left: 52.4%; top: 25%; height: 19%; translate: -50% -50%; filter: drop-shadow(0 4px 5px #0009); }
+.mcard .letter { position: absolute; left: 52.6%; top: 52%; translate: -50% -50%; rotate: -3deg; font: 900 calc(var(--w) * .066)/1 var(--serif); color: #fff; -webkit-text-stroke: calc(var(--w) * .014) #000; paint-order: stroke; }
+.mcard .text { position: absolute; left: 18%; right: 13.500%; top: 63.500%; bottom: 13.500%; display: grid; place-items: center; text-align: center; text-wrap: balance; color: #1b100a; font: 500 calc(var(--w) * var(--fit, .06))/1.14 var(--card); }
+.gem { position: absolute; }
+.gem img { display: block; width: 100%; height: 100%; }
+.gem b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 calc(var(--w) * .125)/1 var(--serif); color: #fff; -webkit-text-stroke: calc(var(--w) * .02) #000; paint-order: stroke; }
+.gem:not(.on) img { visibility: hidden; }
+.gem:not(.on) b { font-size: calc(var(--w) * .095); }
+.gem.tier { left: 3.500%; top: 1.400%; width: 28.4%; aspect-ratio: 130 / 150; }
+.gem.tier i { position: absolute; inset: 0; background: url(img/tiers.webp) calc(var(--t) * 100% / 6) 0 / 700% 100%; }
+.gem.tier b { padding: 0 5% 6% 0; }
+.gem.attack { left: 5.7%; top: 83.2%; width: 21.8%; aspect-ratio: 100 / 98; }
+.gem.health { left: 82.5%; top: 80.6%; width: 16.2%; aspect-ratio: 74 / 115; }
+.gem.health b { inset: 18% -20% 0; }
+.gem.tribe { left: 28%; top: 88.6%; width: 48.4%; height: 5.4%; }
+.gem.tribe b { font-size: calc(var(--w) * .05); -webkit-text-stroke-width: calc(var(--w) * .012); white-space: nowrap; }
+/* The real card lines up with the blank one it replaces; its image has wider margins. */
+.mcard .card { position: absolute; left: -3.06%; top: -8.7%; width: 111.8%; aspect-ratio: 512 / 776; max-width: none; object-fit: contain; }
+
+/* Heroes: the arched portrait, with the hero power on parchment below */
+.hcard { position: relative; width: 324px; filter: drop-shadow(0 10px 10px #000a); }
+.arch { position: relative; z-index: 1; width: 176px; aspect-ratio: 433 / 469; margin: 0 auto -26px; }
+.arch::before { content: ""; position: absolute; inset: 5% 7% 7%; clip-path: polygon(50% 0, 72% 8%, 90% 26%, 98% 46%, 98% 100%, 2% 100%, 2% 46%, 10% 26%, 28% 8%); background: radial-gradient(#5b2a92, #1c0b30 75%); }
+.arch .base { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arch .q { position: absolute; left: 50%; top: 52%; height: 44%; translate: -50% -50%; }
+.arch span { position: absolute; inset: 5% 7% 7%; overflow: hidden; clip-path: polygon(50% 0, 72% 8%, 90% 26%, 98% 46%, 98% 100%, 2% 100%, 2% 46%, 10% 26%, 28% 8%); }
+.arch span img { width: 100%; height: 100%; object-fit: cover; display: block; scale: 1.2; filter: blur(7px); }
+.arch span.clear img { scale: 1; filter: none; }
+.hcard .text { border: 26px solid #0000; border-image: url(img/parchment.webp) 104 fill / 44px / 4px; padding: 18px 8px 6px; color: #120703; text-align: center; text-wrap: balance; font: 500 19px/1.25 var(--card); }
+.hcard .text small { display: block; margin-top: 7px; font-size: 16px; }
+.cost { position: absolute; z-index: 2; left: 50%; top: 118px; width: 58px; height: 58px; translate: 58px 0; filter: var(--lift); }
+.cost img { width: 100%; height: 100%; }
+.cost b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 30px/1 var(--serif); color: #fff; -webkit-text-stroke: 6px #000; paint-order: stroke; }
+.shown .arch { width: 290px; margin: 0 auto; }
+
+/* The answer, once it is out */
+#piece.shown { position: relative; isolation: isolate; align-self: stretch; }
+#piece.won::before { content: ""; position: absolute; z-index: -2; inset: -12px -120px -14px -18px; background: radial-gradient(circle at var(--mid, 183px) 48%, #ffe39a99, #c65cff3d 165px, #0000 280px), repeating-conic-gradient(at var(--mid, 183px) 48%, #ffe9a85c 0 7deg, #0000 9deg 18deg, #ffe9a85c 20deg); -webkit-mask: radial-gradient(circle 300px at var(--mid, 183px) 48%, #000 25%, #0000); mask: radial-gradient(circle 300px at var(--mid, 183px) 48%, #000 25%, #0000); pointer-events: none; }
+#piece.won::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -14px; width: 396px; aspect-ratio: 722 / 170; translate: -50% 0; background: url(img/coins.webp) 0 0 / contain no-repeat; filter: drop-shadow(0 4px 6px #0009); pointer-events: none; }
+#piece.won .mcard, #piece.won .hcard { margin-bottom: 30px; filter: drop-shadow(0 0 14px #ffcf5e) drop-shadow(0 10px 10px #000a); }
+.crown { display: block; width: 104px; height: auto; margin: 0 auto -8px; filter: drop-shadow(0 0 12px #e055ff) var(--lift); }
+.ribbon { width: min(400px, 100%); margin: 0 auto 12px; aspect-ratio: 620 / 84; padding: 1.6% 0 0; background: url(img/ribbon.webp) 50% / 100% 100% no-repeat; font: 900 19px/1.2 var(--serif); color: #fff; -webkit-text-stroke: 4px #2a0540; paint-order: stroke; filter: var(--lift); }
+.crop { width: 318px; aspect-ratio: 1; border: 32px solid #0000; border-image: url(img/frame.webp) 100 / 50px / 2px; background: var(--night); background-clip: padding-box; filter: drop-shadow(0 12px 10px #000a); }
+.crop div { height: 100%; overflow: hidden; box-shadow: 0 0 0 1px #000; }
+.crop img { width: 100%; height: 100%; display: block; transition: scale .5s; }
+.spark { position: absolute; left: 50%; top: 45%; width: 24px; height: 25px; background: url(img/spark.webp) 0 0 / contain no-repeat; pointer-events: none; }
+
+/* Typing a guess */
+#form { display: flex; align-items: center; gap: 8px; max-width: 540px; margin: 0 auto; text-align: left; }
+.combo { flex: 1; position: relative; }
+#guess { width: 100%; height: 62px; padding: 0 22px; border: 1px solid #0000; border-image: url(img/field.webp) 38 50 fill / 28px 36px / 1px; background: none; color: #fff; font-size: 18px; font-weight: 600; }
+#guess::placeholder { color: #d9cbe6; opacity: 1; }
+#options { color-scheme: light; scrollbar-width: thin; scrollbar-color: #8f3fae #0000; position: absolute; z-index: 5; inset: calc(100% + 7px) 4px auto; margin: 0; padding: 6px; list-style: none; max-height: 316px; overflow-y: auto; background: #f3e5c6; color: var(--ink); border-radius: 9px; box-shadow: 0 0 0 2px var(--edge), 0 0 0 5px #8f3fae, 0 0 0 7px var(--edge), 0 18px 36px #000c; }
+#options li { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 3px 8px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+#options li[aria-selected=true], #options li:hover { background: #ffd76b; }
+#note { min-height: 26px; margin: 10px 0 0; color: var(--soft); }
+#form[hidden] + #note { display: none; }
+#giveup { display: block; margin: 2px auto 0; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Round thumbnails in a gold ring. Source art has white side margins, so crop in. */
+.chip { position: relative; flex: none; display: block; width: 54px; height: 54px; filter: drop-shadow(0 2px 2px #0008); }
+.chip::after { content: ""; position: absolute; inset: 0; background: url(img/ring.webp) 0 0 / contain; }
+.chip img { position: absolute; inset: 9%; width: 82%; height: 82%; object-fit: cover; scale: 1.42; clip-path: circle(35%); }
+
+/* Guess board: stone tiles */
+#guesses:not(:empty) { margin-top: 24px; padding: 2px 4px 6px; }
+.row { display: grid; grid-template-columns: 1.500fr 1.150fr .7fr .7fr .7fr 1.600fr .8fr; gap: 6px; margin-bottom: 7px; }
+.head { color: var(--soft); font-size: 14px; font-weight: 600; text-align: center; align-items: end; }
+.cell, .pick, .find, .bands span { --tile: url(img/blank.webp); border: 1px solid #0000; border-image: var(--tile) 48 fill / 19px / 1px; filter: var(--lift); }
+.cell { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 92px; padding: 8px; text-align: center; font-weight: 600; line-height: 1.2; font-size: 15px; overflow-wrap: break-word; color: #fff; }
+.cell::after { content: ""; position: absolute; z-index: -2; inset: 0; border: 1px solid #0000; border-image: var(--tile) 48 fill / 19px / 1px; }
+.cell.hit::after, .pick.hit { --tile: url(img/hit.webp); } .cell.miss::after, .pick.miss { --tile: url(img/miss.webp); } .cell.near::after { --tile: url(img/near.webp); }
+.cell.num { font: 900 31px/1 var(--serif); }
+.cell:not(.near), .pick, .find, .bands span { text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.cell svg { width: 20px; height: 13px; margin: 4px; }
+.cell small { display: none; }
+.who .chip { width: 58px; height: 58px; margin: 0 0 4px; }
+.cell.near { color: var(--ink); }
+.near::before { content: ""; position: absolute; inset: 10px; z-index: -1; border-radius: 4px; background: repeating-linear-gradient(135deg, #0000 0 9px, #fff4 9px 18px); }
+/* A new guess shows one tile at a time, left to right; each fades from blank stone into its colour.
+   Six tiles at .45s each: keep REVEAL_MS in app.js in step. The blank card's parts follow their tile. */
+.fresh .cell:not(.who), .fresh .cell::after, .fresh .near::before, .new b, .new img, .new i, .frame.new { animation: .5s ease-out calc(var(--i) * .45s - .3s) both; }
+.fresh .cell:not(.who) { animation-name: words; }
+.fresh .cell::after, .fresh .near::before, .new b, .new img, .new i, .frame.new { animation-name: appear; }
+.fresh .who::after { animation: none; }
+@keyframes words { from { color: #0000; text-shadow: none; } }
+@keyframes appear { from { opacity: 0; } }
+.key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px; color: var(--soft); font-size: 14px; }
+.key i { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -4px; background: url(img/hit.webp) 50% / 100% 100%; } .key .near { background-image: url(img/near.webp); } .key .near::before { content: none; } .key .miss { background-image: url(img/miss.webp); }
+
+.list { display: grid; gap: 7px; max-width: 620px; margin: 0 auto; }
+.pick { display: flex; align-items: center; gap: 14px; padding: 7px 24px 7px 16px; font-size: 17px; font-weight: 600; color: #fff; }
+.pick .end { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; font-weight: 500; }
+
+/* Buttons and countdown under a finished puzzle */
+#result p { margin: 14px 0; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 18px; }
+.actions button { min-height: 54px; padding: 0 24px; }
+.actions .main { font: 900 19px/1 var(--serif); }
+#next { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+footer { position: relative; background: #12071d; color: var(--soft); font-size: 14px; padding: 42px 16px 24px; text-align: center; }
+footer::before { content: ""; position: absolute; inset: 0 0 auto; height: 22px; background: url(img/trim.webp) 50% 0 / auto 100% repeat-x; }
+footer p { max-width: 720px; margin: 0 auto; }
+
+dialog { color-scheme: light; scrollbar-width: thin; scrollbar-color: #8f3fae #0000; width: min(660px, calc(100vw - 16px)); max-height: 90vh; border: 40px solid #0000; border-image: url(img/parchment.webp) 104 fill / 58px; padding: 4px 14px; background: none; color: #120703; filter: drop-shadow(0 24px 40px #000); }
+#dialog-body { outline: 0; }
+dialog::backdrop { background: #0a0412d9; }
+dialog h2 { font-size: 32px; margin-bottom: 12px; }
+dialog h3 { font-size: 21px; margin: 18px 0 4px; }
+dialog p + p { margin-top: 8px; }
+dialog form { margin: 22px 0 6px; }
+dialog form button { min-height: 58px; padding: 0 30px; border-image-width: 14px; font: 900 19px/1 var(--serif); }
+dialog pre { white-space: pre-wrap; user-select: all; font: inherit; }
+.figures { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; font-size: 14px; line-height: 1.2; }
+.figures b { display: block; font: 900 26px/1.2 var(--serif); }
+.bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; height: 84px; margin-top: 10px; }
+.bars span { display: flex; flex-direction: column; justify-content: flex-end; text-align: center; font-size: 14px; line-height: 20px; }
+.bars em { display: block; min-height: 2px; background: linear-gradient(#8a2fb0, #4f1470); border-radius: 3px 3px 0 0; flex: none; }
+
+/* Delve: the shaft beside the question. --at runs from 0 (top) to 1 (deepest); the rock scrolls past as the miner sinks. */
+#play.delve { display: grid; grid-template-columns: 186px 1fr; gap: 20px; }
+.delve .stage { min-height: 500px; }
+#shaft { --y: calc(var(--at) * (100% - 190px)); position: relative; border: 24px solid #0000; border-image: url(img/frame.webp) 100 / 40px / 5px; background: url(img/mine.webp) 50% calc(var(--at) * 100%) / 146px auto; background-clip: padding-box; filter: drop-shadow(0 14px 14px #000b); transition: --at 1.4s cubic-bezier(.45, 0, .3, 1); }
+#shaft .dark { position: absolute; inset: 0; background: radial-gradient(circle at 50% calc(var(--at) * (100% - 190px) + 66px), #ffb84a26 0, #0000 90px, #0a041257 330px); box-shadow: inset 0 0 14px 4px #000c; }
+#shaft .miner { position: absolute; left: 50%; width: 92px; translate: -50% 0; top: calc(var(--y) + 14px); filter: drop-shadow(0 5px 6px #000c); }
+#shaft .rope { position: absolute; left: calc(50% - 3px); width: 6px; top: 0; height: calc(var(--y) + 20px); background: repeating-linear-gradient(160deg, #e9d3a8 0 4px, #7d5b33 4px 7px); box-shadow: 0 0 0 1px #2a1709; }
+#shaft p { position: absolute; inset: auto 0 0; padding: 26px 2px 12px; text-align: center; font: 900 21px/1 var(--serif); background: linear-gradient(#0000, #0c0318f2 46%); -webkit-text-stroke: 4px #000; paint-order: stroke; }
+.clock { display: flex; align-items: center; gap: 14px; max-width: 520px; margin: 18px auto 20px; --left: 1; }
+.clock span { flex: 1; height: 30px; padding: 9px 14px; border: 1px solid #0000; border-image: url(img/field.webp) 38 50 fill / 14px 18px / 2px; }
+.clock i { display: block; height: 100%; width: calc(var(--left) * 100%); border-radius: 5px; background: linear-gradient(#f59bff, #b02fd6 50%, #7a159c); transition: width .2s linear; }
+.clock b { width: 48px; font: 900 33px/1 var(--serif); }
+.clock.low i { background: linear-gradient(#ffb09a, #e8391f 50%, #a01808); }
+.clock.low b { color: #ffc0ad; }
+.find { display: flex; align-items: center; gap: 12px; padding: 8px 22px 9px 15px; margin-bottom: 7px; line-height: 1.25; text-align: left; color: #fff; }
+#result.dig { margin-top: 20px; }
+.find div { flex: 1; font-size: 18px; }
+.find small { display: block; font-size: 14px; font-weight: 500; }
+.find .end { text-align: right; font-weight: 600; }
+.bands { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.bands span { padding: 14px 2px; text-align: center; font-weight: 600; font-size: 14px; line-height: 1.3; color: #fff; }
+.common { --tile: url(img/common.webp) !important; } .rare { --tile: url(img/rare.webp) !important; } .epic { --tile: url(img/epic.webp) !important; }
+.legendary { --tile: url(img/legendary.webp) !important; } .none { --tile: url(img/none.webp) !important; }
+.find.golden, .bands .golden { --tile: url(img/golden.webp) !important; color: var(--ink); text-shadow: none; }
+
+/* Tablets: a smaller card, so the name box keeps its room */
+@media (min-width: 761px) and (max-width: 940px) {
+  .stage { gap: 16px; padding: 10px 8px 12px; }
+  #piece { width: 272px; --mid: 154px; } .mcard { --w: 268px; } .hcard { width: 268px; } .crop { width: 264px; } .shown .arch { width: 240px; }
+  #piece.won::after { width: 330px; }
+  #form > button { min-width: 108px; padding: 0 16px; font-size: 19px; } #guess { padding: 0 13px; font-size: 16px; }
+}
+@media (max-width: 760px) {
+  main { padding: 26px 8px 40px; }
+  .modes { gap: 4px; }
+  .modes button { font-size: 14px; }
+  .modes button > span:last-child { padding: 7px 0 8px; border-image-width: 14px; border-image-outset: 1px; }
+  .modes small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .medal { width: 64px; margin-bottom: -4px; } .badge { width: 22px; height: 22px; font-size: 13px; }
+  .bar { margin: 12px 0; padding: 6px 12px; gap: 4px 12px; }
+  .bar p { order: 3; flex-basis: 100%; text-align: center; padding-bottom: 4px; }
+  .tools { margin-left: auto; }
+  .switch button { padding: 0 13px; }
+  .stage, #guesses:not(:empty) { border-width: 17px; border-image-width: 32px; border-image-outset: 5px; }
+  .stage { flex-direction: column; gap: 12px; padding: 8px 4px 10px; }
+  #piece, .ask { width: 100%; }
+  .mcard { --w: 300px; }
+  .shown .mcard { --w: 250px; } .shown .arch { width: 220px; }
+  #piece.won::before { inset: -8px -4px; background: radial-gradient(#ffe39a80, #0000 65%), repeating-conic-gradient(#ffe9a85c 0 7deg, #0000 9deg 18deg, #ffe9a85c 20deg); -webkit-mask: radial-gradient(170px 185px, #000 20%, #0000); mask: radial-gradient(170px 185px, #000 20%, #0000); }
+  #piece.won::after { width: 300px; bottom: -8px; }
+  .hcard { width: 300px; } .crop { width: 270px; border-width: 26px; border-image-width: 40px; }
+  .crown { width: 78px; }
+  /* While guessing, the small blank card leaves room for the question beside it. */
+  .stage:has(#piece.small:not([hidden])) { display: grid; grid-template-columns: 156px 1fr; gap: 0 8px; }
+  .stage:has(#piece.small:not([hidden])) .ask { display: contents; }
+  .stage:has(#piece.small:not([hidden])) .ask > :not(#puzzle) { grid-column: 1 / -1; }
+  #piece.small .mcard { --w: 152px; } #piece.small .text { display: none; } #piece.small .tribe b { font-size: 11px; -webkit-text-stroke-width: 3px; }
+  #piece.small .gem:not(.tribe) b { -webkit-text-stroke-width: 4px; }
+  .stage:has(#piece.small:not([hidden])) .clue { font-size: 14px; padding: 6px 9px; min-height: 0; } .stage:has(#piece.small:not([hidden])) button.clue { min-height: 48px; padding: 6px 14px; }
+  .stage:has(#piece.small:not([hidden])) h2 { font-size: 23px; }
+  #form { width: 100%; gap: 3px; } #note { margin-top: 6px; }
+  .clues { margin: 10px 0 14px; gap: 8px; } .clue { padding: 9px 11px; font-size: 15px; }
+  #guess { height: 58px; padding: 0 13px; font-size: 16px; } #form > button { min-width: 104px; min-height: 60px; padding: 0 14px; font-size: 18px; border-image-width: 0 36px; }
+  #play.delve { grid-template-columns: 88px 1fr; gap: 8px; }
+  .delve .stage { min-height: 440px; } .delve #form { flex-direction: column; } .delve .combo { width: 100%; }
+  #shaft { --y: calc(var(--at) * (100% - 130px)); position: sticky; top: 10px; height: 440px; border-width: 12px; border-image-width: 21px; background-size: 100px auto; }
+  #shaft .miner { width: 58px; top: calc(var(--y) + 8px); } #shaft p { font-size: 14px; padding: 18px 0 8px; }
+  .bands { grid-template-columns: repeat(2, 1fr); } .bands .golden { grid-column: 1 / -1; }
+  .find { padding: 7px 14px 8px 10px; gap: 7px; } .find div { font-size: 15px; } .find .end { font-size: 14px; } .find .chip { width: 40px; height: 40px; }
+  .head { display: none; }
+  .row { grid-template-columns: repeat(6, 1fr); margin-bottom: 18px; gap: 5px; }
+  .who { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 58px; padding: 4px 14px; font-size: 17px; }
+  .who .chip { width: 46px; height: 46px; margin: 0; }
+  .cell:not(.who) { min-height: 78px; }
+  .cell:nth-child(n+2) { grid-column: span 2; }
+  .cell:nth-child(3), .cell:nth-child(4), .cell:nth-child(5) { order: -1; }
+  .who { order: -2; }
+  /* Tier, attack and health come first here, so reveal in that order. */
+  .cell:nth-child(3), .tier.new { --i: 1 !important; } .cell:nth-child(4), .attack.new { --i: 2 !important; } .cell:nth-child(5), .health.new { --i: 3 !important; }
+  .cell:nth-child(2), .tribe.new { --i: 4 !important; } .cell:nth-child(6) { --i: 5 !important; } .cell:nth-child(7) { --i: 6 !important; }
+  .cell small { display: block; font: 600 13px/1.2 var(--sans); margin-bottom: 2px; }
+  .cell.num { font-size: 27px; }
+  dialog { border-width: 26px; border-image-width: 38px; padding: 4px 6px; }
+  .figures b { font-size: 21px; } .figures { font-size: 13px; }
+}
+/* Movement. Reduced motion: nothing slides, tilts or flies, and the reveals above stay, as they only fade in place. */
+@media (prefers-reduced-motion: no-preference) {
+  .modes button:hover .medal { translate: 0 -4px; }
+  #piece { perspective: 900px; }
+  #piece > * { transform: rotateX(calc(var(--ty, 0) * -9deg)) rotateY(calc(var(--tx, 0) * 11deg)); transition: transform .18s ease-out; }
+  #piece.won > .mcard, #piece.won > .hcard { animation: arrive .6s cubic-bezier(.2, 1.300, .4, 1) backwards; }
+  #piece.won::after { animation: spill .5s .12s ease-out backwards; }
+  @keyframes arrive { from { transform: rotateY(100deg) scale(.8); } }
+  @keyframes spill { from { transform: translateY(26px) scale(.7); opacity: 0; } }
+  .crown { animation: drop .5s .2s cubic-bezier(.2, 1.600, .4, 1) backwards; }
+  @keyframes drop { from { transform: translateY(-40px) scale(1.300); opacity: 0; } }
+  .spark { animation: fly 1.5s cubic-bezier(.15, .7, .5, 1) both; animation-delay: var(--d); }
+  @keyframes fly { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 12% { opacity: 1; } 45% { transform: translate(var(--dx), var(--dy)) rotate3d(1, 1, 0, 400deg); opacity: 1; } 100% { transform: translate(calc(var(--dx) * 1.35), calc(var(--dy) + 230px)) rotate3d(1, 1, 0, 1100deg); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .spark { display: none; } }
