@@ -1,4 +1,4 @@
-# Publishes the game, and refreshes its card data every day first.
+# Publishes the game and the Duos Prep page, and refreshes their data every day first.
 # GitHub Pages serves the gh-pages branch, which holds only the files the page uses. Never edit it by hand.
 # Runs on every push to main, daily, and by hand from the repo's Actions tab ("Run workflow").
 name: Update and publish
@@ -40,8 +40,24 @@ jobs:
           git commit -m "Update card data ($(date -u +%Y-%m-%d))" -- data.js
           git push
 
-      - name: Check the game
-        run: node tools/test.js
+      # The same for the prep page, on its own, so one failing doesn't hold back the other.
+      - name: Refresh prep/data.js
+        id: prep
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! { python3 tools/update-prep.py && node tools/test-prep.js; }; then
+            git checkout -- prep/data.js
+            exit 1
+          fi
+          if git diff --quiet -- prep/data.js; then echo "No changes."; exit 0; fi
+          git commit -m "Update prep data ($(date -u +%Y-%m-%d))" -- prep/data.js
+          git push
+
+      - name: Check the game and the prep page
+        run: node tools/test.js && node tools/test-prep.js
 
       - name: Publish to gh-pages
         run: |
@@ -50,13 +66,13 @@ jobs:
           git fetch -q --depth 1 origin gh-pages
           git worktree add -q --detach _site FETCH_HEAD
           git -C _site rm -rq .
-          cp -r .nojekyll index.html style.css data.js game.js delve.js app.js img _site/
+          cp -r .nojekyll index.html style.css data.js game.js delve.js app.js img prep _site/
           git -C _site add -A
           if git -C _site diff --cached --quiet; then echo "Already up to date."; exit 0; fi
           git -C _site commit -q -m "Publish ${GITHUB_SHA::7}"
           git push origin "$(git -C _site rev-parse HEAD):refs/heads/gh-pages"
 
-      # The site is still published with the old cards, but the run shows as failed.
+      # The site is still published with the old data, but the run shows as failed.
       - name: Report a failed refresh
-        if: steps.data.outcome == 'failure'
-        run: echo "::error::The card data could not be refreshed." && exit 1
+        if: steps.data.outcome == 'failure' || steps.prep.outcome == 'failure'
+        run: echo "::error::Some data could not be refreshed. See the refresh steps above." && exit 1
